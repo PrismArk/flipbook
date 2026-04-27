@@ -23,10 +23,10 @@ export class AIError extends Error {
   }
 }
 
-// OpenAI SDK 兼容 NVIDIA NIM 的 OpenAI-compat 接口
+// OpenAI SDK 兼容任何 OpenAI-compat 供应商（DeepSeek / NVIDIA NIM / OpenAI 等）
 const client = new OpenAI({
-  apiKey: config.nvidia.apiKey,
-  baseURL: config.nvidia.baseUrl,
+  apiKey: config.llm.apiKey,
+  baseURL: config.llm.baseUrl,
 });
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -103,7 +103,7 @@ export async function chat(opts: ChatOptions): Promise<ChatResult> {
       try {
         const resp = await client.chat.completions.create(
           {
-            model: config.nvidia.model,
+            model: config.llm.model,
             messages: [
               ...(opts.system ? [{ role: 'system' as const, content: opts.system }] : []),
               { role: 'user' as const, content: opts.user },
@@ -128,12 +128,12 @@ export async function chat(opts: ChatOptions): Promise<ChatResult> {
         };
       } catch (err: any) {
         lastErr = err;
+        const status = err?.status ?? err?.response?.status;
+        const msg = err?.message || err?.code;
+        console.warn(`[ai] call failed: status=${status} msg=${msg}`);
         if (attempt < config.ai.maxRetries && isRetryable(err)) {
           const delay = config.ai.retryBaseDelayMs * Math.pow(2, attempt);
-          console.warn(
-            `[ai] retry ${attempt + 1}/${config.ai.maxRetries} after ${delay}ms, reason:`,
-            err?.status || err?.code || err?.message,
-          );
+          console.warn(`[ai] retry ${attempt + 1}/${config.ai.maxRetries} after ${delay}ms`);
           await sleep(delay);
           continue;
         }
