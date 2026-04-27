@@ -50,6 +50,54 @@ export interface GenerateResp {
 export function apiGenerate(prompt: string): Promise<GenerateResp> {
   return api.post('/api/generate', { prompt });
 }
+
+// ---- Pages CRUD ----
+export interface PageSummary {
+  id: number;
+  title: string;
+  prompt: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PageDetail {
+  id: number;
+  title: string;
+  prompt: string | null;
+  html: string;
+  css: string;
+  gjsData: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PageSaveInput {
+  title?: string;
+  prompt?: string;
+  html?: string;
+  css?: string;
+  gjsData?: string;
+}
+
+export function apiListPages(limit = 50): Promise<{ ok: true; list: PageSummary[] }> {
+  return api.get(`/api/pages?limit=${limit}`);
+}
+
+export function apiGetPage(id: number): Promise<{ ok: true; data: PageDetail }> {
+  return api.get(`/api/pages/${id}`);
+}
+
+export function apiCreatePage(input: PageSaveInput): Promise<{ ok: true; id: number }> {
+  return api.post('/api/pages', input);
+}
+
+export function apiUpdatePage(id: number, input: PageSaveInput): Promise<{ ok: true }> {
+  return api.put(`/api/pages/${id}`, input);
+}
+
+export function apiDeletePage(id: number): Promise<{ ok: true }> {
+  return api.delete(`/api/pages/${id}`);
+}
 // === AI Generated Code End edenxpzhang===
 
 export default api;
