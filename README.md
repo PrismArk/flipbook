@@ -39,7 +39,7 @@ Copy-Item .env.example .env
 LLM_API_KEY=sk-xxxxx                       # OpenAI 协议兼容的 API Key
 LLM_BASE_URL=https://api.deepseek.com/v1   # DeepSeek / NVIDIA NIM / OpenAI 任选
 LLM_MODEL=deepseek-v4-pro                  # 模型名称（示例：deepseek-chat / deepseek-v4-pro）
-AI_TIMEOUT_MS=180000                       # deepseek-v4-pro 生成较慢，建议 180s
+AI_TIMEOUT_MS=1800000                      # 默认 30 分钟，DeepSeek 慢响应场景；快模型可调小
 ```
 
 ### 4. 启动开发环境
