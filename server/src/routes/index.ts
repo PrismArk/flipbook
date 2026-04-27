@@ -6,6 +6,7 @@ import Router from '@koa/router';
 import { getStats } from '../services/rateLimiter';
 import generateRouter from './generate';
 import pagesRouter from './pages';
+import previewRouter from './preview';
 
 const router = new Router();
 
@@ -22,9 +23,10 @@ router.get('/api/rate-limit/stats', (ctx) => {
 // 挂载 /api/generate
 router.use(generateRouter.routes(), generateRouter.allowedMethods());
 
-// 挂载 /api/pages CRUD
+// 挂载 /api/pages CRUD（含 /api/pages/:id/export）
 router.use(pagesRouter.routes(), pagesRouter.allowedMethods());
 
-// TODO: 阶段三/四会挂载 pages / preview 路由
+// 挂载 /preview/:id 公开预览
+router.use(previewRouter.routes(), previewRouter.allowedMethods());
 
 export default router;

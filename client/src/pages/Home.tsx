@@ -18,13 +18,15 @@ import {
   Typography,
   message,
 } from 'antd';
-import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
+import { DeleteOutlined, DownloadOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons';
 import {
   apiCreatePage,
   apiDeletePage,
+  apiExportPage,
   apiGenerate,
   apiHealth,
   apiListPages,
+  getPreviewUrl,
   type GenerateResp,
   type PageSummary,
 } from '../api';
@@ -220,6 +222,22 @@ export default function Home() {
                     onClick={() => navigate(`/editor/${p.id}`)}
                   >
                     编辑
+                  </Button>,
+                  <Button
+                    key="preview"
+                    type="link"
+                    icon={<EyeOutlined />}
+                    onClick={() => window.open(getPreviewUrl(p.id), '_blank', 'noopener,noreferrer')}
+                  >
+                    预览
+                  </Button>,
+                  <Button
+                    key="export"
+                    type="link"
+                    icon={<DownloadOutlined />}
+                    onClick={() => apiExportPage(p.id)}
+                  >
+                    导出
                   </Button>,
                   <Popconfirm
                     key="del"

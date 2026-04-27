@@ -7,7 +7,7 @@ import { config } from './config';
 
 const app = createApp();
 
-app.listen(config.port, () => {
+const server = app.listen(config.port, () => {
   console.log(`[server] FlipBook server running on http://localhost:${config.port}`);
   console.log(`[server] Health check: http://localhost:${config.port}/api/health`);
   // === AI Generated Code Start edenxpzhang===
@@ -17,3 +17,16 @@ app.listen(config.port, () => {
   console.log(`[llm] baseUrl=${config.llm.baseUrl} model=${config.llm.model} key=${masked}`);
   // === AI Generated Code End edenxpzhang===
 });
+
+// === AI Generated Code Start edenxpzhang===
+// 抬高 Node HTTP server 级别的超时：
+//   - requestTimeout 默认 300s，会在 AI 长响应（30min）途中切断 TCP
+//   - headersTimeout 配合放宽，避免被框架层以 408 拒绝
+// 取 AI 超时 + 2 分钟缓冲；0 表示 "不限制"，但这里给一个明确上限更安全
+const httpTimeoutMs = config.ai.timeoutMs + 2 * 60_000;
+server.requestTimeout = httpTimeoutMs;
+server.headersTimeout = httpTimeoutMs;
+// 单次 socket 级别兜底（Node 的 setTimeout 用于空闲关闭）
+server.setTimeout(httpTimeoutMs);
+console.log(`[server] http requestTimeout=${httpTimeoutMs}ms (ai=${config.ai.timeoutMs}ms)`);
+// === AI Generated Code End edenxpzhang===

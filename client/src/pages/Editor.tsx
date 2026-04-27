@@ -16,6 +16,8 @@ import {
 import {
   ArrowLeftOutlined,
   DesktopOutlined,
+  DownloadOutlined,
+  EyeOutlined,
   MobileOutlined,
   SaveOutlined,
   TabletOutlined,
@@ -24,7 +26,13 @@ import GrapesEditor, {
   type DeviceName,
   type GrapesEditorHandle,
 } from '../components/GrapesEditor';
-import { apiGetPage, apiUpdatePage, type PageDetail } from '../api';
+import {
+  apiExportPage,
+  apiGetPage,
+  apiUpdatePage,
+  getPreviewUrl,
+  type PageDetail,
+} from '../api';
 
 export default function Editor() {
   const { id } = useParams<{ id: string }>();
@@ -61,9 +69,9 @@ export default function Editor() {
     editorRef.current?.setDevice(d);
   };
 
-  const handleSave = async () => {
-    if (!editorRef.current) return;
-    setSaving(true);
+  /** 把当前编辑内容保存到后端；返回是否成功 */
+  const saveCurrent = async (silent = false): Promise<boolean> => {
+    if (!editorRef.current) return false;
     try {
       await apiUpdatePage(pageId, {
         title: title.trim() || '未命名页面',
@@ -71,11 +79,38 @@ export default function Editor() {
         css: editorRef.current.getCSS(),
         gjsData: editorRef.current.getProjectData(),
       });
-      message.success('已保存');
+      if (!silent) message.success('已保存');
+      return true;
     } catch (e: any) {
       message.error(e.message || '保存失败');
-    } finally {
-      setSaving(false);
+      return false;
+    }
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    await saveCurrent(false);
+    setSaving(false);
+  };
+
+  /** 预览：先保存当前编辑（静默），成功后新窗口打开 /preview/:id */
+  const handlePreview = async () => {
+    message.loading({ content: '准备预览...', key: 'pv', duration: 0 });
+    const ok = await saveCurrent(true);
+    message.destroy('pv');
+    if (ok) {
+      window.open(getPreviewUrl(pageId), '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  /** 导出：先保存当前编辑（静默），成功后触发下载 */
+  const handleExport = async () => {
+    message.loading({ content: '准备导出...', key: 'ex', duration: 0 });
+    const ok = await saveCurrent(true);
+    message.destroy('ex');
+    if (ok) {
+      apiExportPage(pageId);
+      message.success('已开始下载');
     }
   };
 
@@ -127,11 +162,11 @@ export default function Editor() {
         />
 
         <Space>
-          <Tooltip title="预览/导出将在阶段四接入">
-            <Button disabled>预览</Button>
+          <Tooltip title="先保存当前编辑，然后在新标签页打开成品页面">
+            <Button icon={<EyeOutlined />} onClick={handlePreview}>预览</Button>
           </Tooltip>
-          <Tooltip title="预览/导出将在阶段四接入">
-            <Button disabled>导出</Button>
+          <Tooltip title="下载完整的 HTML 文件（可独立部署）">
+            <Button icon={<DownloadOutlined />} onClick={handleExport}>导出</Button>
           </Tooltip>
           <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={handleSave}>
             保存

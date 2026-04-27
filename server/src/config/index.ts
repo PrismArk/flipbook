@@ -52,7 +52,8 @@ export const config = {
 
   // AI 请求保护
   ai: {
-    timeoutMs: Number(process.env.AI_TIMEOUT_MS) || 60000,
+    // 默认 30 分钟：DeepSeek（尤其 deepseek-v4-pro / 推理型模型）生成慢，避免被前置超时打断
+    timeoutMs: Number(process.env.AI_TIMEOUT_MS) || 1_800_000,
     maxRetries: Number(process.env.AI_MAX_RETRIES) || 2,
     retryBaseDelayMs: Number(process.env.AI_RETRY_BASE_DELAY_MS) || 800,
   },

@@ -17,6 +17,7 @@ import {
   listPages,
   updatePage,
 } from '../services/pageService';
+import { buildFullHtml, safeFileName } from '../services/htmlBuilder';
 
 const router = new Router();
 
@@ -101,5 +102,28 @@ router.delete('/api/pages/:id', (ctx) => {
   }
   ctx.body = { ok: true };
 });
+
+// === AI Generated Code Start edenxpzhang===
+// 导出页面为独立 HTML 文件（下载）
+router.get('/api/pages/:id/export', (ctx) => {
+  const id = parseId(ctx);
+  if (id == null) return;
+  const row = getPage(id);
+  if (!row) {
+    ctx.status = 404;
+    ctx.body = { ok: false, code: 'NOT_FOUND', message: '页面不存在' };
+    return;
+  }
+  const fullHtml = buildFullHtml({ title: row.title, html: row.html, css: row.css });
+  const filename = `${safeFileName(row.title)}.html`;
+  ctx.type = 'text/html; charset=utf-8';
+  // 文件名用 RFC 5987 的 filename*，保证中文标题在浏览器下载时不会乱码
+  ctx.set(
+    'Content-Disposition',
+    `attachment; filename="page_${id}.html"; filename*=UTF-8''${encodeURIComponent(filename)}`,
+  );
+  ctx.body = fullHtml;
+});
+// === AI Generated Code End edenxpzhang===
 
 export default router;

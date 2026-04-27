@@ -6,7 +6,8 @@ import axios, { AxiosError } from 'axios';
 
 const api = axios.create({
   baseURL: '/',
-  timeout: 120_000, // 前端给 120s，留出后端 60s 超时 + 重试的时间
+  // 前端给 31 分钟：要大于后端 AI 超时（30 分钟），否则后端优雅错误回传不到页面
+  timeout: 31 * 60_000,
 });
 
 // 标准化错误：保留后端返回的 code / retryAfterSec，便于 UI 区分展示
@@ -97,6 +98,22 @@ export function apiUpdatePage(id: number, input: PageSaveInput): Promise<{ ok: t
 
 export function apiDeletePage(id: number): Promise<{ ok: true }> {
   return api.delete(`/api/pages/${id}`);
+}
+
+/** 触发浏览器下载页面为独立 HTML 文件 */
+export function apiExportPage(id: number): void {
+  // 直接用 <a download> 方式发起 GET，让浏览器处理 Content-Disposition
+  const a = document.createElement('a');
+  a.href = `/api/pages/${id}/export`;
+  a.rel = 'noopener noreferrer';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+/** 获取公开预览链接（相对路径，前端 Vite proxy 已放行 /preview/*） */
+export function getPreviewUrl(id: number): string {
+  return `/preview/${id}`;
 }
 // === AI Generated Code End edenxpzhang===
 
