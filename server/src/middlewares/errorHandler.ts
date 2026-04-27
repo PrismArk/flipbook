@@ -27,6 +27,10 @@ export async function errorHandler(ctx: Context, next: Next) {
       code: err.code || 'INTERNAL_ERROR',
       message: err.message || 'Internal Server Error',
       ...(err.retryAfterSec ? { retryAfterSec: err.retryAfterSec } : {}),
+      // === AI Generated Code Start edenxpzhang===
+      // 业务侧可通过 err.extra 附加调试信息（例如 AI_BAD_OUTPUT 的原文 raw）
+      ...(err.extra && typeof err.extra === 'object' ? { extra: err.extra } : {}),
+      // === AI Generated Code End edenxpzhang===
     };
   }
 }

@@ -81,6 +81,8 @@ export interface ChatOptions {
 export interface ChatResult {
   content: string;
   usage?: { prompt: number; completion: number; total: number };
+  /** 模型结束原因：stop=自然结束, length=被 max_tokens 截断, content_filter=安全过滤, tool_calls=略 */
+  finishReason?: string;
 }
 
 /**
@@ -109,13 +111,18 @@ export async function chat(opts: ChatOptions): Promise<ChatResult> {
               { role: 'user' as const, content: opts.user },
             ],
             temperature: opts.temperature ?? 0.3,
-            max_tokens: opts.maxTokens ?? 4096,
+            max_tokens: opts.maxTokens ?? 8192,
           },
           { signal: controller.signal },
         );
         clearTimeout(timer);
 
-        const content = resp.choices?.[0]?.message?.content ?? '';
+        const choice = resp.choices?.[0];
+        const content = choice?.message?.content ?? '';
+        const finishReason = (choice?.finish_reason as string | undefined) || undefined;
+        if (finishReason === 'length') {
+          console.warn('[ai] 响应被 max_tokens 截断（finish_reason=length）。当前 max_tokens=', opts.maxTokens ?? 8192);
+        }
         return {
           content,
           usage: resp.usage
@@ -125,6 +132,7 @@ export async function chat(opts: ChatOptions): Promise<ChatResult> {
                 total: resp.usage.total_tokens ?? 0,
               }
             : undefined,
+          finishReason,
         };
       } catch (err: any) {
         lastErr = err;

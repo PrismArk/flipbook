@@ -29,25 +29,41 @@ router.post('/api/generate', async (ctx) => {
   }
 
   // 调用 AI（限流/超时/重试 由 chat 内部统一处理）
-  const { content, usage } = await chat({
+  const { content, usage, finishReason } = await chat({
     ip: ctx.ip || 'unknown',
     system: HTML_GEN_SYSTEM_PROMPT,
     user: buildUserPrompt(prompt),
     temperature: 0.3,
-    maxTokens: 4096,
+    // 8192 是 DeepSeek V3/V4 官方上限，避免 <style>/<body> 写到一半被截断
+    maxTokens: 8192,
   });
 
   const { html, css, ok } = extractHtmlCss(content);
   if (!ok) {
-    // 模型没返回可用 HTML
-    throw new AIError(
+    // === AI Generated Code Start edenxpzhang===
+    // 模型没返回可用 HTML——把原文也带回去，前端展示调试日志，便于分析
+    const e = new AIError(
       'AI_BAD_OUTPUT',
       'AI 未能生成有效的 HTML，请换一种描述重试',
       502,
     );
+    (e as any).extra = { raw: content, usage };
+    throw e;
+    // === AI Generated Code End edenxpzhang===
   }
 
-  ctx.body = { ok: true, html, css, usage };
+  // === AI Generated Code Start edenxpzhang===
+  // 除了解析后的 html/css，同时把原始模型输出带回前端用于调试面板
+  ctx.body = {
+    ok: true,
+    html,
+    css,
+    usage,
+    raw: content,
+    finishReason,
+    model: (process.env.LLM_MODEL || process.env.NVIDIA_MODEL || '') || undefined,
+  };
+  // === AI Generated Code End edenxpzhang===
 });
 
 export default router;

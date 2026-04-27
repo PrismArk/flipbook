@@ -16,6 +16,8 @@ export interface ApiErrorShape {
   message: string;
   status?: number;
   retryAfterSec?: number;
+  // 可选的调试信息（例如 AI_BAD_OUTPUT 时带回 raw 原文）
+  extra?: Record<string, any>;
 }
 
 api.interceptors.response.use(
@@ -27,6 +29,7 @@ api.interceptors.response.use(
       message: data?.message || err.message || '请求失败',
       status: err.response?.status,
       retryAfterSec: data?.retryAfterSec,
+      extra: data?.extra,
     };
     const e: any = new Error(shape.message);
     Object.assign(e, shape);
@@ -45,6 +48,12 @@ export interface GenerateResp {
   html: string;
   css: string;
   usage?: { prompt: number; completion: number; total: number };
+  /** 模型原始输出（调试用，可能含 markdown/解说文字） */
+  raw?: string;
+  /** 当前使用的模型名 */
+  model?: string;
+  /** 模型结束原因：stop=自然结束 / length=被截断 / content_filter=安全过滤 */
+  finishReason?: string;
 }
 
 /** 调用 AI 生成页面（注意：prompt 上限 2000 字，后端有限流保护） */
