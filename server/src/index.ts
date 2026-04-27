@@ -4,6 +4,7 @@
  */
 import { createApp } from './app';
 import { config } from './config';
+import { cleanupLegacyCodeFences } from './services/maintenance';
 
 const app = createApp();
 
@@ -15,6 +16,16 @@ const server = app.listen(config.port, () => {
   const k = config.llm.apiKey || '';
   const masked = k ? `${k.slice(0, 6)}...${k.slice(-4)} (len=${k.length})` : '(EMPTY!)';
   console.log(`[llm] baseUrl=${config.llm.baseUrl} model=${config.llm.model} key=${masked}`);
+
+  // 一次性维护：清洗历史 pages 数据中残留的 markdown 围栏（```html / ``` 等）
+  try {
+    const { scanned, cleaned } = cleanupLegacyCodeFences();
+    if (scanned > 0) {
+      console.log(`[maintenance] legacy code-fence cleanup: scanned=${scanned} cleaned=${cleaned}`);
+    }
+  } catch (e: any) {
+    console.warn(`[maintenance] legacy code-fence cleanup failed: ${e?.message || e}`);
+  }
   // === AI Generated Code End edenxpzhang===
 });
 
