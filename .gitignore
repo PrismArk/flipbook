@@ -6,9 +6,10 @@ node_modules/
 dist/
 build/
 
-# data
+# data (db file itself + wal/shm/journal sidecar files)
+data/
 data/*.db
-data/*.db-journal
+data/*.db-*
 
 # env
 .env
@@ -24,4 +25,3 @@ pnpm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
-data/
