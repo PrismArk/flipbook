@@ -34,8 +34,9 @@ router.post('/api/generate', async (ctx) => {
     system: HTML_GEN_SYSTEM_PROMPT,
     user: buildUserPrompt(prompt),
     temperature: 0.3,
-    // 8192 是 DeepSeek V3/V4 官方上限，避免 <style>/<body> 写到一半被截断
-    maxTokens: 8192,
+    // 16384 为 DeepSeek V4 Pro 最大输出上限，复杂页面（HTML+CSS）体积可达 3w+ 字符，
+    // 8192 会导致 finish_reason=length（CSS 后段被截断，前端渲染出现样式缺失）
+    maxTokens: 16384,
   });
 
   const { html, css, ok } = extractHtmlCss(content);

@@ -111,7 +111,7 @@ export async function chat(opts: ChatOptions): Promise<ChatResult> {
               { role: 'user' as const, content: opts.user },
             ],
             temperature: opts.temperature ?? 0.3,
-            max_tokens: opts.maxTokens ?? 8192,
+            max_tokens: opts.maxTokens ?? 16384,
           },
           { signal: controller.signal },
         );
@@ -121,7 +121,7 @@ export async function chat(opts: ChatOptions): Promise<ChatResult> {
         const content = choice?.message?.content ?? '';
         const finishReason = (choice?.finish_reason as string | undefined) || undefined;
         if (finishReason === 'length') {
-          console.warn('[ai] 响应被 max_tokens 截断（finish_reason=length）。当前 max_tokens=', opts.maxTokens ?? 8192);
+          console.warn('[ai] 响应被 max_tokens 截断（finish_reason=length）。当前 max_tokens=', opts.maxTokens ?? 16384);
         }
         return {
           content,
