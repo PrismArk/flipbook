@@ -9,6 +9,7 @@
 import Router from '@koa/router';
 import { getPage } from '../services/pageService';
 import { buildFullHtml } from '../services/htmlBuilder';
+import { sanitizeStoredHtml } from '../services/htmlExtractor';
 
 const router = new Router();
 
@@ -28,7 +29,12 @@ router.get('/preview/:id', (ctx) => {
     return;
   }
   ctx.type = 'text/html; charset=utf-8';
-  ctx.body = buildFullHtml({ title: row.title, html: row.html, css: row.css });
+  ctx.body = buildFullHtml({
+    title: row.title,
+    // 兜底清洗：剔除历史数据中可能残留的 ```html / ``` 等 markdown 围栏
+    html: sanitizeStoredHtml(row.html),
+    css: sanitizeStoredHtml(row.css),
+  });
 });
 
 export default router;

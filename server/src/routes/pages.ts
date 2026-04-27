@@ -18,6 +18,7 @@ import {
   updatePage,
 } from '../services/pageService';
 import { buildFullHtml, safeFileName } from '../services/htmlBuilder';
+import { sanitizeStoredHtml } from '../services/htmlExtractor';
 
 const router = new Router();
 
@@ -52,8 +53,9 @@ router.get('/api/pages/:id', (ctx) => {
       id: row.id,
       title: row.title,
       prompt: row.prompt,
-      html: row.html,
-      css: row.css,
+      // 兜底清洗：剔除历史数据中可能残留的 ```html / ``` 等 markdown 围栏
+      html: sanitizeStoredHtml(row.html),
+      css: sanitizeStoredHtml(row.css),
       gjsData: row.gjs_data,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
@@ -114,7 +116,11 @@ router.get('/api/pages/:id/export', (ctx) => {
     ctx.body = { ok: false, code: 'NOT_FOUND', message: '页面不存在' };
     return;
   }
-  const fullHtml = buildFullHtml({ title: row.title, html: row.html, css: row.css });
+  const fullHtml = buildFullHtml({
+    title: row.title,
+    html: sanitizeStoredHtml(row.html),
+    css: sanitizeStoredHtml(row.css),
+  });
   const filename = `${safeFileName(row.title)}.html`;
   ctx.type = 'text/html; charset=utf-8';
   // 文件名用 RFC 5987 的 filename*，保证中文标题在浏览器下载时不会乱码
